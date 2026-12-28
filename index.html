@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark only" />
+  <meta name="theme-color" content="#09080D" />
+  <title>Yurei @yureican — private drop</title>
+  <meta name="description" content="Paste any @yureican post link and follow on X to unlock the drop." />
+  <style>
+    :root {
+      color-scheme: dark only;
+      --bg: #09080D;
+      --bg-2: #0B0A10;
+      --card: #121116;
+      --line: #262430;
+      --line-strong: rgba(255, 255, 255, 0.16);
+      --text: #F4F3F8;
+      --muted: #B9B7C4;
+      --faint: #8A8896;
+      --lav: #B983FF;
+      --lav-2: #C084FC;
+      --lav-soft: #D8B4FE;
+      --ink: #0E0A18;
+      --error: #FF8A8A;
+      --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    html { background: var(--bg); }
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+
+    /* Matte obsidian base with a very faint lift, no bright washes */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 40% at 50% 0%, rgba(120, 90, 170, 0.06), transparent 70%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 60%, var(--bg) 100%);
+    }
+    /* Fine film-grain noise */
+    .grain {
+      position: fixed;
+      inset: -50%;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.065;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    }
+
+    .sr {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .hidden { display: none !important; }
+
+    .page {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 18px 12px 28px;
+      padding-bottom: 108px;
+      animation: page-in 0.6s ease-out both;
+    }
+    @keyframes page-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 6px;
+      margin-bottom: 26px;
+    }
+    .brand {
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: #FFFFFF;
+      font-size: 16px;
+    }
+    .brand svg { width: 17px; height: 17px; }
+    .brand .brand-name { font-weight: 700; }
+    .brand .brand-handle { color: #A3A1AE; font-weight: 500; margin-left: 1px; }
+    .drop-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #F4F3F8;
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      background: rgba(255, 255, 255, 0.015);
+      border-radius: 999px;
+      padding: 8px 13px 8px 15px;
+      line-height: 1;
+    }
+    .drop-pill svg { width: 15px; height: 15px; color: #FFFFFF; }
+
+    /* Hero */
+    .hero-block { text-align: center; }
+    .premiere-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #ECEAF2;
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.02);
+      margin-bottom: 20px;
+      line-height: 1;
+    }
+    .premiere-badge .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--lav-2);
+      box-shadow: 0 0 8px 1px rgba(192, 132, 252, 0.75);
+    }
+    .premiere-badge .sep { opacity: 0.7; letter-spacing: 0; }
+
+    .hero {
+      margin: 0 0 14px;
+      font-weight: 700;
+      font-size: clamp(36px, 10.6vw, 46px);
+      line-height: 1.1;
+      letter-spacing: -0.035em;
+      color: var(--text);
+    }
+    .hero .l2 {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: #B983FF;
+    }
+    .hero .play {
+      width: 0.62em;
+      height: 0.62em;
+      flex: none;
+      margin-top: 0.04em;
+      filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.18));
+    }
+    .subhead {
+      margin: 0 auto 24px;
+      padding: 0 4px;
+      font-size: clamp(11.5px, 3.15vw, 13.5px);
+      letter-spacing: -0.015em;
+      line-height: 1.55;
+      color: #C9C7D2;
+      text-align: center;
+      text-wrap: balance;
+    }
+    .subhead .handle-soft {
+      color: var(--lav-soft);
+      text-decoration: none;
+    }
+
+    /* Film strip */
+    .reel {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 9px;
+      margin: 0 14px 24px;
+      padding: 17px 10px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.012);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+    }
+    .reel::before, .reel::after {
+      content: "";
+      position: absolute;
+      left: 18px; right: 18px;
+      height: 5px;
+      background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.17) 0 6px, transparent 6px 13px);
+    }
+    .reel::before { top: 6px; }
+    .reel::after { bottom: 6px; }
+    .reel span {
+      display: block;
+      aspect-ratio: 120 / 164;
+      border-radius: 7px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.13);
+    }
+    .reel span:nth-child(1) { background: radial-gradient(ellipse 75% 55% at 50% 42%, #A4374A 0%, #8C293B 30%, #4A1622 65%, #1A0B10 100%); }
+    .reel span:nth-child(2) { background: radial-gradient(ellipse 75% 55% at 50% 62%, #3D5CB0 0%, #2E478C 32%, #1A2850 66%, #0B0E1C 100%); }
+    .reel span:nth-child(3) { background: radial-gradient(ellipse 75% 55% at 50% 45%, #C8903A 0%, #A8752B 32%, #5E4218 66%, #1E150A 100%); }
+    .reel span:nth-child(4) { background: radial-gradient(ellipse 75% 55% at 50% 40%, #7B41B0 0%, #62338F 32%, #341B4E 66%, #120B1C 100%); }
+    .reel span:nth-child(5) { background: radial-gradient(ellipse 75% 55% at 50% 58%, #A8324F 0%, #852745 32%, #471526 66%, #190A10 100%); }
+
+    /* Features */
+    .features {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+      margin: 0 0 26px;
+      padding: 0 6px;
+      width: 100%;
+    }
+    .feat-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      flex-wrap: nowrap;
+    }
+    .feat {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(5px, 1.5vw, 7px);
+      font-size: clamp(11.5px, 3.1vw, 13px);
+      font-weight: 500;
+      line-height: 1;
+      color: #E6E4EC;
+      white-space: nowrap;
+      padding: 0 clamp(6px, 2vw, 11px);
+    }
+    .feat svg {
+      height: clamp(16px, 4.4vw, 20px);
+      width: auto;
+      flex: none;
+      display: block;
+      color: #F1F0F5;
+    }
+    .feat svg.spark { color: #C9A2FF; }
+    .feat-div {
+      width: 1px;
+      height: 20px;
+      background: rgba(255, 255, 255, 0.16);
+      flex: none;
+    }
+
+    /* Card */
+    .card {
+      position: relative;
+      background: linear-gradient(180deg, #131217 0%, #100F14 100%);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 22px 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+
+    .progress {
+      display: flex;
+      align-items: center;
+      margin: 0 0 22px;
+    }
+    .progress .node {
+      width: 13px; height: 13px;
+      border-radius: 50%;
+      background: #4A4854;
+      flex: none;
+      transition: background 0.35s ease, box-shadow 0.35s ease;
+    }
+    .progress .node.on {
+      background: #C084FC;
+      box-shadow: 0 0 10px 2px rgba(192, 132, 252, 0.55);
+    }
+    .progress .seg {
+      height: 2px;
+      flex: 1 1 0;
+      background: #3A3844;
+      transition: background 0.35s ease;
+    }
+    .progress .seg.on { background: linear-gradient(90deg, #A978EE, #6E5A8E); }
+    .progress .seg.tail { flex: 1.05 1 0; }
+
+    .step-panel { animation: step-in 0.38s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+    @keyframes step-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
+    .kicker {
+      margin: 0 0 10px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #A9A7B5;
+    }
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 12px;
+      font-weight: 700;
+      font-size: 29px;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      color: #F7F6FA;
+    }
+    .step-title svg { width: 26px; height: 26px; color: #E9E7EF; flex: none; }
+    .step-title.plain { display: block; }
+    .step-copy {
+      margin: 0 0 20px;
+      font-size: 16px;
+      line-height: 1.5;
+      color: #C4C2CE;
+    }
+
+    /* Handle pill (Step 1 only) */
+    .handle-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 8px 2px;
+      margin: 0 1px;
+      border-radius: 8px;
+      background: rgba(185, 131, 255, 0.14);
+      border: 1px solid rgba(185, 131, 255, 0.38);
+      color: var(--lav-soft);
+      font-size: 0.95em;
+      font-weight: 500;
+      line-height: 1.4;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+      text-decoration-color: rgba(216, 180, 254, 0.75);
+      box-shadow: 0 0 12px rgba(185, 131, 255, 0.12);
+      vertical-align: baseline;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .handle-pill:hover, .handle-pill:focus-visible {
+      background: rgba(185, 131, 255, 0.24);
+      border-color: rgba(185, 131, 255, 0.6);
+    }
+    .handle-pill:focus-visible { outline: 2px solid rgba(192, 132, 252, 0.55); outline-offset: 2px; }
+
+    /* Inline pill input + button bar */
+    .pillbar {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 4px 4px 4px 15px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.015);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .pillbar:focus-within {
+      border-color: rgba(192, 132, 252, 0.55);
+      box-shadow: 0 0 0 4px rgba(185, 131, 255, 0.12);
+    }
+    .pillbar.invalid { border-color: rgba(255, 138, 138, 0.7); }
+    .pillbar .field-icon {
+      width: 18px; height: 18px;
+      color: #E4E2EA;
+      flex: none;
+    }
+    .field {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 38px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-size: 12px;
+      letter-spacing: -0.01em;
+      outline: none;
+    }
+    .field::placeholder { color: #A5A3B0; }
+    .error {
+      display: none;
+      margin: 10px 6px 0;
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--error);
+    }
+    .error.show { display: block; }
+
+    /* Buttons */
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 52px;
+      margin-top: 12px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.15s ease, box-shadow 0.25s ease, background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+    }
+    .btn:active { transform: scale(0.985); }
+    .btn:focus-visible { outline: 2px solid rgba(192, 132, 252, 0.75); outline-offset: 3px; }
+    .btn-primary {
+      color: var(--ink);
+      background: linear-gradient(135deg, #C792FF 0%, #B57BFF 50%, #A86BFF 100%);
+      box-shadow: 0 8px 26px rgba(168, 107, 255, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .btn-primary:hover { box-shadow: 0 10px 32px rgba(168, 107, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+    .btn-disabled {
+      color: rgba(244, 243, 248, 0.38);
+      background: rgba(255, 255, 255, 0.045);
+      border-color: rgba(255, 255, 255, 0.08);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+    .btn-disabled:active { transform: none; }
+    .btn svg { width: 16px; height: 16px; flex: none; }
+
+    .pillbar .btn-unlock {
+      width: auto;
+      flex: none;
+      min-height: 38px;
+      margin: 0;
+      padding: 0 14px;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    .pillbar .btn-unlock .arrow { font-weight: 500; margin-left: 2px; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(3px); }
+    }
+    .btn.shake { animation: shake 0.45s ease-in-out; }
+
+    .stack { display: flex; flex-direction: column; }
+    .stack .btn { margin-top: 10px; }
+    .stack .btn:first-child { margin-top: 0; }
+
+    .added {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--lav-soft);
+      background: rgba(185, 131, 255, 0.10);
+      border: 1px solid rgba(185, 131, 255, 0.28);
+      border-radius: 999px;
+      padding: 5px 10px;
+      margin: 0 0 14px;
+    }
+
+    .helper {
+      margin: 10px 0 0;
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--faint);
+      transition: color 0.2s ease;
+    }
+    .helper.nudge {
+      color: var(--lav-soft);
+      animation: nudge 0.5s ease-in-out;
+    }
+    @keyframes nudge {
+      0%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-3px); }
+      70% { transform: translateY(1px); }
+    }
+
+    /* Step 3 */
+    .inner {
+      position: relative;
+      margin-top: 4px;
+      padding: 20px 18px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(185, 131, 255, 0.24);
+      background:
+        radial-gradient(ellipse 90% 70% at 50% 0%, rgba(168, 107, 255, 0.14), transparent 70%),
+        rgba(0, 0, 0, 0.28);
+      text-align: center;
+      overflow: hidden;
+    }
+    .inner h3 {
+      margin: 0 0 8px;
+      font-weight: 700;
+      font-size: 23px;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .inner .body {
+      margin: 0 0 16px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .links { display: flex; flex-direction: column; gap: 10px; }
+    .links a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 50px;
+      padding: 0 16px;
+      border-radius: 999px;
+      color: var(--ink);
+      background: linear-gradient(135deg, #C792FF 0%, #B57BFF 50%, #A86BFF 100%);
+      font-size: 15.5px;
+      font-weight: 700;
+      text-decoration: none;
+      word-break: break-all;
+      box-shadow: 0 8px 26px rgba(168, 107, 255, 0.32);
+      transition: transform 0.15s ease;
+    }
+    .links a:active { transform: scale(0.985); }
+    .footer-note {
+      margin: 16px 0 0;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--faint);
+    }
+
+    @media (max-width: 360px) {
+      .page { padding-left: 10px; padding-right: 10px; }
+      .card { padding: 20px 16px; }
+      .feat { padding: 0 10px; font-size: 13.5px; }
+      .hero { font-size: 34px; }
+      .pillbar { padding-left: 12px; gap: 8px; }
+      .pillbar .btn-unlock { padding: 0 16px; font-size: 15px; }
+      .field { font-size: 13.5px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" id="brand" href="https://x.com/yureican" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.727-8.835L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z"/>
+        </svg>
+        <span class="brand-name" id="brand-text">Yurei</span> <span class="brand-handle" id="brand-handle">@yureican</span>
+      </a>
+      <span class="drop-pill" id="drop-pill">DROP
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 1.2c.7 5.6 3.2 8.1 8.8 8.8v4c-5.6.7-8.1 3.2-8.8 8.8c-.7-5.6-3.2-8.1-8.8-8.8v-4c5.6-.7 8.1-3.2 8.8-8.8z"/></svg>
+      </span>
+    </header>
+
+    <section class="hero-block" aria-labelledby="headline">
+      <div class="premiere-badge">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="badge-a">NOW STREAMING</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span id="badge-b">PRIVATE DROP</span>
+      </div>
+      <h1 class="hero" id="headline">
+        <span class="l1" id="headline-1">Unlock Tonight's</span><br />
+        <span class="l2"><span id="headline-2">Movie Drop</span><svg class="play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.5 4.8v14.4c0 .8.9 1.3 1.6.9l11.2-7.2c.6-.4.6-1.4 0-1.8L9.1 3.9c-.7-.4-1.6.1-1.6.9z" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/></svg></span>
+      </h1>
+      <p class="subhead" id="subhead">A special release is ready for tonight.<br /><span>Paste any <span class="handle-soft">@yureican</span> post link and follow on X to unlock it.</span></p>
+
+      <div class="reel" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+
+      <div class="features" id="features" aria-label="What's inside">
+        <div class="feat-row">
+          <span class="feat">
+            <svg viewBox="0 0 32 24" width="32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="21" rx="5.5"/><text x="16" y="16.8" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="800" fill="currentColor" stroke="none">HD</text></svg>
+            HD &amp; 4K
+          </span>
+          <span class="feat-div" aria-hidden="true"></span>
+          <span class="feat">
+            <svg viewBox="0 0 24 24" width="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2.6"/><circle cx="12" cy="6.3" r="1.5"/><circle cx="12" cy="17.7" r="1.5"/><circle cx="6.3" cy="12" r="1.5"/><circle cx="17.7" cy="12" r="1.5"/></svg>
+            Movies &amp; Series
+          </span>
+          <span class="feat-div" aria-hidden="true"></span>
+          <span class="feat">
+            <svg viewBox="0 0 32 24" width="32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="21" rx="5.5"/><text x="16" y="16.8" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="800" fill="currentColor" stroke="none">CC</text></svg>
+            Subtitles
+          </span>
+        </div>
+        <div class="feat-row">
+          <span class="feat">
+            <svg viewBox="0 0 24 24" width="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 2.5 4.8 13.4h6.1l-1.2 8.1 8.9-11.2h-6.2z"/></svg>
+            No Signup
+          </span>
+          <span class="feat-div" aria-hidden="true"></span>
+          <span class="feat">
+            <svg class="spark" viewBox="0 0 24 24" width="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5c.8 5.2 3.3 7.7 8.5 8.5v2c-5.2.8-7.7 3.3-8.5 8.5c-.8-5.2-3.3-7.7-8.5-8.5v-2c5.2-.8 7.7-3.3 8.5-8.5z"/></svg>
+            Curated Picks
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-live="polite">
+      <div class="progress" aria-hidden="true">
+        <span class="node on" id="bar-1"></span>
+        <span class="seg" id="seg-1"></span>
+        <span class="node" id="bar-2"></span>
+        <span class="seg" id="seg-2"></span>
+        <span class="node" id="bar-3"></span>
+        <span class="seg tail" id="seg-3"></span>
+      </div>
+
+      <!-- STEP 1 -->
+      <div id="step-1" class="step-panel">
+        <p class="kicker">Step 1 of 3</p>
+        <h2 class="step-title">Drop a Post Link
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+        </h2>
+        <p class="step-copy" id="step1-copy">Paste any post link from @yureican.</p>
+        <form id="link-form" novalidate>
+          <label class="sr" for="post-url">Post link</label>
+          <div class="pillbar" id="pillbar">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+            </svg>
+            <input
+              class="field"
+              id="post-url"
+              name="post-url"
+              type="url"
+              inputmode="url"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="https://x.com/yureican/status/..."
+            />
+            <button class="btn btn-primary btn-unlock" type="submit">Unlock <span class="arrow" aria-hidden="true">→</span></button>
+          </div>
+          <p class="error" id="link-error" role="alert"></p>
+        </form>
+      </div>
+
+      <!-- STEP 2 -->
+      <div id="step-2" class="step-panel hidden">
+        <p class="kicker">Step 2 of 3</p>
+        <h2 class="step-title plain" id="follow-title">Follow<br />@yureican</h2>
+        <p class="step-copy">Tap follow, then come back to this tab.</p>
+        <div class="added">✓ Post link added</div>
+        <div class="stack">
+          <a
+            class="btn btn-primary"
+            id="follow-btn"
+            href="https://x.com/yureican"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Follow @yureican on X</a>
+          <button class="btn btn-disabled" id="unlock-btn" type="button" aria-disabled="true">I followed, unlock</button>
+        </div>
+        <p class="helper" id="unlock-helper">Follow @yureican on X to unlock this button.</p>
+      </div>
+
+      <!-- STEP 3 -->
+      <div id="step-3" class="step-panel hidden">
+        <p class="kicker">Step 3 of 3</p>
+        <h2 class="step-title plain">Unlocked</h2>
+        <p class="step-copy">Your drop is ready.</p>
+        <div class="inner">
+          <h3 id="unlocked-title"></h3>
+          <p class="body" id="unlocked-text"></p>
+          <div class="links" id="unlocked-links"></div>
+        </div>
+        <p class="footer-note" id="footer-text"></p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ======================================================================
+    //  DROP_CONFIG — edit ONLY this block to change the drop.
+    //  Layout and unlock logic below do not need to change.
+    //  To plug in your website later: set unlockedTitle, unlockedText,
+    //  and replace the links entries ({ label, url }).
+    // ======================================================================
+    const DROP_CONFIG = {
+      handle: "yureican",
+      displayName: "Yurei",
+
+      // Hero / teaser (shown before unlock — keep site names and URLs out)
+      badgeLeft: "NOW STREAMING",
+      badgeRight: "PRIVATE DROP",
+      headlineLine1: "Unlock Tonight's",
+      headlineLine2: "Movie Drop",
+      subheadLine1: "A special release is ready for tonight.",
+      subheadLine2: "Paste any @yureican post link and follow on X to unlock it.",
+
+      // Revealed only on Step 3
+      unlockedTitle: "Your streaming drop",
+      unlockedText: "",
+      links: [
+        { label: "tubitv.com", url: "https://tubitv.com" }
+      ],
+      footerText: "Save this post. More drops on @yureican."
+    };
+    // ======================================================================
+
+    (function () {
+      const cfg = DROP_CONFIG;
+      const handle = cfg.handle.replace(/^@/, "");
+      // New key so visitors who unlocked an earlier drop start fresh on Step 1.
+      const storageKey = "yurei_drop_state_" + handle + "_cinema_v2";
+      const $ = (id) => document.getElementById(id);
+
+      const profileUrl = "https://x.com/" + handle;
+      function makeHandlePill() {
+        const a = document.createElement("a");
+        a.className = "handle-pill";
+        a.href = profileUrl;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = "@" + handle;
+        return a;
+      }
+      function renderWithHandlePill(el, text) {
+        if (!el) return;
+        el.textContent = "";
+        const needle = "@" + handle;
+        const str = String(text || "");
+        const lowerStr = str.toLowerCase();
+        let idx = 0;
+        let match;
+        while ((match = lowerStr.indexOf(needle.toLowerCase(), idx)) !== -1) {
+          if (match > idx) el.appendChild(document.createTextNode(str.slice(idx, match)));
+          el.appendChild(makeHandlePill());
+          idx = match + needle.length;
+        }
+        if (idx < str.length) el.appendChild(document.createTextNode(str.slice(idx)));
+      }
+      // Non-clickable lavender handle for the top subhead.
+      function renderWithSoftHandle(el, text) {
+        if (!el) return;
+        el.textContent = "";
+        const needle = "@" + handle;
+        const str = String(text || "");
+        const lowerStr = str.toLowerCase();
+        let idx = 0;
+        let match;
+        while ((match = lowerStr.indexOf(needle.toLowerCase(), idx)) !== -1) {
+          if (match > idx) el.appendChild(document.createTextNode(str.slice(idx, match)));
+          const s = document.createElement("span");
+          s.className = "handle-soft";
+          s.textContent = str.slice(match, match + needle.length);
+          el.appendChild(s);
+          idx = match + needle.length;
+        }
+        if (idx < str.length) el.appendChild(document.createTextNode(str.slice(idx)));
+      }
+
+      $("brand").href = profileUrl;
+      $("brand-text").textContent = cfg.displayName;
+      $("brand-handle").textContent = "@" + handle;
+      $("badge-a").textContent = cfg.badgeLeft || "";
+      $("badge-b").textContent = cfg.badgeRight || "";
+      $("headline-1").textContent = cfg.headlineLine1;
+      $("headline-2").textContent = cfg.headlineLine2;
+      $("subhead").textContent = "";
+      $("subhead").appendChild(document.createTextNode(cfg.subheadLine1));
+      $("subhead").appendChild(document.createElement("br"));
+      const sub2 = document.createElement("span");
+      renderWithSoftHandle(sub2, cfg.subheadLine2);
+      $("subhead").appendChild(sub2);
+
+      // Only Step 1's helper line gets the clickable pill.
+      renderWithHandlePill($("step1-copy"), "Paste any post link from @" + handle + ".");
+      $("post-url").placeholder = "https://x.com/" + handle + "/status/...";
+      $("follow-title").textContent = "";
+      $("follow-title").appendChild(document.createTextNode("Follow"));
+      $("follow-title").appendChild(document.createElement("br"));
+      $("follow-title").appendChild(document.createTextNode("@" + handle));
+      $("follow-btn").href = profileUrl;
+      $("follow-btn").textContent = "Follow @" + handle + " on X";
+      $("unlock-helper").textContent = "Follow @" + handle + " on X to unlock this button.";
+      $("unlocked-title").textContent = cfg.unlockedTitle;
+      $("unlocked-text").textContent = cfg.unlockedText || "";
+      $("unlocked-text").style.display = cfg.unlockedText ? "" : "none";
+      $("footer-text").textContent = cfg.footerText; // plain text
+
+      const linksEl = $("unlocked-links");
+      linksEl.innerHTML = "";
+      (cfg.links || []).forEach(function (item) {
+        if (!item || !item.url) return;
+        const a = document.createElement("a");
+        a.href = item.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = item.label || item.url;
+        linksEl.appendChild(a);
+      });
+
+      const state = { step: 1, followedOpened: false };
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(storageKey) || "null");
+        if (saved && typeof saved.step === "number") {
+          state.step = Math.min(3, Math.max(1, saved.step));
+          state.followedOpened = Boolean(saved.followedOpened);
+        }
+      } catch (_) {}
+      // Never restore Step 3 unless the follow step was actually completed.
+      if (state.step >= 3 && !state.followedOpened) state.step = 2;
+
+      function saveState() {
+        try { sessionStorage.setItem(storageKey, JSON.stringify(state)); } catch (_) {}
+      }
+
+      function syncUnlock() {
+        const btn = $("unlock-btn");
+        const helper = $("unlock-helper");
+        if (state.followedOpened) {
+          btn.setAttribute("aria-disabled", "false");
+          btn.classList.remove("btn-disabled", "shake");
+          btn.classList.add("btn-primary");
+          helper.classList.remove("nudge");
+          helper.classList.add("hidden");
+        } else {
+          btn.setAttribute("aria-disabled", "true");
+          btn.classList.remove("btn-primary");
+          btn.classList.add("btn-disabled");
+          helper.classList.remove("hidden");
+        }
+      }
+
+      function showStep(n) {
+        state.step = n;
+        $("step-1").classList.toggle("hidden", n !== 1);
+        $("step-2").classList.toggle("hidden", n !== 2);
+        $("step-3").classList.toggle("hidden", n !== 3);
+        $("bar-1").classList.toggle("on", n >= 1);
+        $("bar-2").classList.toggle("on", n >= 2);
+        $("bar-3").classList.toggle("on", n >= 3);
+        $("seg-1").classList.toggle("on", n >= 2);
+        $("seg-2").classList.toggle("on", n >= 3);
+        syncUnlock();
+        saveState();
+      }
+
+      function isOwnPostUrl(value) {
+        const raw = (value || "").trim();
+        if (!raw) return false;
+        const escaped = handle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const re = new RegExp(
+          "^(?:https?:\\/\\/)?(?:www\\.|mobile\\.)?(?:x|twitter)\\.com\\/" +
+            escaped +
+            "\\/status\\/\\d+\\/?(?:[?#].*)?$",
+          "i"
+        );
+        return re.test(raw);
+      }
+
+      $("link-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const input = $("post-url");
+        const err = $("link-error");
+        if (!isOwnPostUrl(input.value)) {
+          $("pillbar").classList.add("invalid");
+          err.textContent = "Paste a post link from @" + handle + ", like https://x.com/" + handle + "/status/123";
+          err.classList.add("show");
+          input.focus();
+          return;
+        }
+        $("pillbar").classList.remove("invalid");
+        err.classList.remove("show");
+        err.textContent = "";
+        showStep(2);
+        $("step-2").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      $("post-url").addEventListener("input", function () {
+        $("pillbar").classList.remove("invalid");
+        $("link-error").classList.remove("show");
+      });
+
+      const FOLLOW_DELAY_MS = 3000;
+      let unlockAt = 0;
+      let followTimer = null;
+
+      function completeFollowUnlock() {
+        if (state.followedOpened) return;
+        state.followedOpened = true;
+        unlockAt = 0;
+        clearTimeout(followTimer);
+        followTimer = null;
+        syncUnlock();
+        saveState();
+      }
+
+      function scheduleFollowUnlock() {
+        if (state.followedOpened || !unlockAt) return;
+        const remaining = unlockAt - Date.now();
+        clearTimeout(followTimer);
+        if (remaining <= 0) {
+          completeFollowUnlock();
+        } else {
+          followTimer = setTimeout(completeFollowUnlock, remaining);
+        }
+      }
+
+      function markFollowOpened() {
+        if (state.followedOpened) return;
+        if (!unlockAt) {
+          unlockAt = Date.now() + FOLLOW_DELAY_MS;
+        }
+        scheduleFollowUnlock();
+      }
+
+      $("follow-btn").addEventListener("click", markFollowOpened);
+      $("follow-btn").addEventListener("auxclick", markFollowOpened);
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) scheduleFollowUnlock();
+      });
+      window.addEventListener("focus", scheduleFollowUnlock);
+
+      let nudgeTimer = null;
+      $("unlock-btn").addEventListener("click", function () {
+        if (!state.followedOpened) {
+          const btn = $("unlock-btn");
+          const helper = $("unlock-helper");
+          btn.classList.remove("shake");
+          void btn.offsetWidth;
+          btn.classList.add("shake");
+          helper.classList.add("nudge");
+          clearTimeout(nudgeTimer);
+          nudgeTimer = setTimeout(function () {
+            btn.classList.remove("shake");
+            helper.classList.remove("nudge");
+          }, 550);
+          return;
+        }
+        showStep(3);
+        $("step-3").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+
+      showStep(state.step);
+    })();
+  </script>
+</body>
+</html>
